@@ -47,7 +47,9 @@ class PdfRequest(BaseModel):
 
 
 def require_api_key(candidate: str | None) -> None:
-    if API_KEY and not secrets.compare_digest(candidate or "", API_KEY):
+    if not API_KEY:
+        raise HTTPException(status_code=503, detail="Service is not configured: set API_KEY")
+    if not secrets.compare_digest(candidate or "", API_KEY):
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
