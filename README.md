@@ -1,35 +1,34 @@
 # Persian PDF Engine
 
-A small, self-hostable PDF API for Persian/Arabic documents. It uses FastAPI and ReportLab, with Arabic shaping and bidirectional text support.
+A self-hostable PDF API for Persian/Arabic documents. It uses FastAPI and ReportLab, with Arabic shaping and bidirectional text support.
 
-## Features
+## Deploy on Railway
 
-- Generate downloadable PDF files from JSON
-- Persian/Arabic shaping and RTL paragraph direction
-- Right-aligned paragraphs and tables
-- Health endpoint
-- Optional API-key protection
-- Docker deployment
+1. Create a Railway project and deploy this public GitHub repository: `darik1371-cyber/chargpt`.
+2. Railway detects the root `Dockerfile` automatically.
+3. Add a service variable named `API_KEY` with a long random secret. Do not commit this value to GitHub.
+4. Set the healthcheck path to `/health` (also defined in `railway.toml`).
+5. Generate a public domain in the service's Networking settings.
 
-## Run with Docker
+Railway builds and deploys new commits from the connected branch automatically.
 
-1. Place a licensed Persian-capable TrueType font at `./fonts/NotoNaskhArabic-Regular.ttf`.
-2. Build and run:
+## Local Docker run
 
 ```bash
 docker build -t persian-pdf-engine .
 docker run --rm -p 8000:8000 \
   -e API_KEY='replace-with-a-long-random-secret' \
-  -v "$PWD/fonts:/fonts:ro" \
   persian-pdf-engine
 ```
 
-The service listens on port 8000. Interactive API docs are at `/docs`.
+The container installs Noto Arabic fonts from Debian packages. The default font path is `/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf`.
 
 ## API
 
-- `GET /health` — health check
+- `GET /health` — health endpoint (no key required)
 - `POST /v1/pdf` — create a PDF; returns `application/pdf`
+
+Send the secret in the `X-API-Key` header.
 
 Example request:
 
@@ -51,24 +50,15 @@ Example request:
 }
 ```
 
-If `API_KEY` is set, send it in the `X-API-Key` header.
-
-## Font
-
-The font file is intentionally not committed. Add a font you are licensed to use, such as Noto Naskh Arabic, to the mounted `fonts` directory. Set `FONT_PATH` if you use another path.
-
 ## Configuration
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `API_KEY` | empty | If set, requires `X-API-Key` |
-| `FONT_PATH` | `/fonts/NotoNaskhArabic-Regular.ttf` | Persian-capable TTF font |
+| `API_KEY` | required for PDF endpoint | API authentication secret |
+| `FONT_PATH` | Debian Noto Naskh Arabic path | Persian-capable TTF font |
 | `MAX_TEXT_CHARS` | `100000` | Request text-size limit |
-
-## Deployment
-
-This repository contains the application and Docker image definition. It does not itself provide an always-on server. Deploy the container to a cloud host (or a VPS) and configure its environment variables and persistent font mount there.
+| `PORT` | Railway-provided / 8000 locally | HTTP listen port |
 
 ## Security
 
-Do not commit API keys, passwords, private reports, or other secrets. The repository is currently public.
+The GitHub repository is public by choice. Never commit API keys, passwords, private reports, or other secrets. The PDF endpoint rejects requests until an API key is configured.
